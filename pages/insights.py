@@ -31,15 +31,19 @@ df = prep(load())
 df = df[df["Vehicle Class"].str.contains(kind) & df["Check Flag"].isna()]
 
 def choose(d, col, label):
-    return d[d[col] == st.selectbox(label, d[col].value_counts().index)]
+    return d[d[col] == st.selectbox(label, d[col].value_counts().index, format_func=fmt)]
 
 if view == "Good deals":
     st.warning("Ads worth checking, not confirmed bargains. A low price can mean damage, missing papers or a typing mistake." +
                (" The model is much less useful for bikes." if kind == "Bike" else ""))
     d = estimates(kind)
-    d = d[d["Below estimate %"].between(15, 45)]
+    common = d["Make"] + " " + d["Model"]
+    d = d[common.map(common.value_counts()) >= 30]          # the estimate is only trustworthy for common models
+    d = d[d["Model Year"] >= 2010]                          # older vehicles are priced mostly by condition
+    d = d[d["Below estimate %"].between(15, 35)]   # bigger gaps are mostly typos, installment or booking-price ads
     d = d[d["City"].isin(st.multiselect("City (all if empty)", sorted(d["City"].unique())) or d["City"])]
-    st.write(f"{len(d):,} ads are 15% to 45% below their estimate. Larger gaps are left out as likely errors.")
+    st.write(f"{len(d):,} ads are 15% to 35% below their estimate. Only 2010 and newer vehicles of models with at least 30 ads are "
+             "included. Larger gaps are left out because they are mostly typing mistakes or installment and booking-price ads.")
     st.dataframe(d.sort_values("Below estimate %", ascending=False).head(300)[
         ["Make", "Model", "Variant", "Model Year", "Mileage (KM)", "City", "Price (PKR)", "Estimate", "Below estimate %", "Ad Link"]],
         hide_index=True, column_config=LINK)

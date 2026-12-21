@@ -27,20 +27,21 @@ counts = ads["Name"].value_counts()
 half = int((counts.cumsum() < counts.sum() / 2).sum()) + 1
 total = priced["Price (PKR)"].sum()
 city_value = priced.groupby("City")["Price (PKR)"].sum().sort_values(ascending=False)
-g = priced.groupby(["Name", "Variant", "Model Year"])["Price (PKR)"]
+g = priced[priced["Model Year"] >= 2010].groupby(["Name", "Variant", "Model Year"])["Price (PKR)"]   # 2010+: old classics are priced by condition
 spread = g.agg(Ads="size", Low=lambda s: s.quantile(.25), Typical="median", High=lambda s: s.quantile(.75))
 spread = spread[spread["Ads"] >= 20]
 spread["Spread %"] = ((spread["High"] - spread["Low"]) / spread["Typical"] * 100).round(1)
 spread = spread.sort_values("Spread %", ascending=False)
 
 cards([("🗂️", "Ads analysed", f"{len(ads):,}"), ("💰", "Total asking value", f"PKR {total / 1e9:,.1f} billion"),
-       ("🎯", "Models making half of ads", f"{half} of {len(counts):,}"), ("🔁", "Used near or above new", f"{len(near)} of {len(match)}")])
+       ("🎯", "Models making half of ads", f"{half} of {len(counts):,}"), ("🔁", "Recent used at or near ex-factory", f"{len(near)} of {len(match)}")])
 
 st.subheader("Five findings")
 above = int((match["Used vs new %"] > 0).sum())
 wide = spread.iloc[0] if len(spread) else None
 findings = [
-    (f"{len(near)} of {len(match)} matched models are listed within 5% of new or higher; {above} are above new.", "Check delivery times and specifications for these."),
+    (f"{len(near)} of {len(match)} matched 2025-26 models are listed within 5% of the new ex-factory price or higher; {above} are above it.",
+     "Ex-factory prices leave out registration and taxes, so compare with the on-road price before calling it a premium."),
     (f"Just {half} models make up half of all ads.", "Focus price guidance and stock decisions on these first."),
     (f"{city_value.index[0]} holds {city_value.iloc[0] / total:.0%} of total asking value.", "Review coverage in this city before smaller ones."),
     (f"The five most listed makes hold {ads['Make'].value_counts().head(5).sum() / len(ads):.0%} of ads.", "Track these brands closely."),
@@ -65,7 +66,7 @@ def bars(names, values, text):
     return style(f).update_layout(showlegend=False)
 
 charts = []
-charts.append(donut(["Above new", "Up to 5% below new", "More than 5% below"], [above, len(near) - above, len(match) - len(near)]))
+charts.append(donut(["Above ex-factory", "Up to 5% below", "More than 5% below"], [above, len(near) - above, len(match) - len(near)]))
 charts.append(donut([f"Top {half} models", "All other models"], [counts.head(half).sum(), counts.iloc[half:].sum()]))
 top = city_value.head(6)
 charts.append(bars(list(top.index), list(top.values), [f"{v / total:.0%}" for v in top]))
@@ -76,7 +77,7 @@ s5 = spread.head(5)
 charts.append(bars([f"{n} {v} {y:.0f}" for n, v, y in s5.index], list(s5["Spread %"]), [f"{v:.0f}%" for v in s5["Spread %"]])
               if len(s5) else None)
 
-titles = ["Used vs new price", "Market concentration", "Asking value by city", "Share of ads by make", "Widest price spreads"]
+titles = ["Recent used vs new (ex-factory) price", "Market concentration", "Asking value by city", "Share of ads by make", "Widest price spreads"]
 cols = None
 for i, (title, (fact, step), fig) in enumerate(zip(titles, findings, charts)):
     if i % 2 == 0:
@@ -90,7 +91,8 @@ for i, (title, (fact, step), fig) in enumerate(zip(titles, findings, charts)):
 
 view = st.radio("Details", ["Used vs new", "Concentration", "Value on the market", "Price disagreement"], horizontal=True)
 if view == "Used vs new":
-    st.warning("Compares 2025 and newer used ads (at least 5) with matching new prices. Specifications, taxes, name matching and the date of the new price can affect the gap.")
+    st.warning("Compares 2025 and newer used ads (at least 5) with matching new prices. New prices are ex-factory, without registration, "
+               "taxes or freight, so a used car listed slightly above them is not necessarily sold at a premium. Specifications and name matching can also affect the gap.")
     best = near[(near["Ads"] >= 20) & (near["Used vs new %"] > 0)].head(8)
     if len(best):
         long = best.assign(Model=best["Vehicle"] + " " + best["Variant"].fillna("").astype(str)).melt("Model", ["New", "Used"], "Price type", "PKR")
@@ -99,7 +101,7 @@ if view == "Used vs new":
         f.update_traces(textposition="outside", cliponaxis=False)
         f.update_yaxes(autorange="reversed", automargin=True, title="")
         f.update_xaxes(range=[0, long["PKR"].max() * 1.2])
-        st.markdown("**Biggest premiums with at least 20 used ads: new price against typical used price**")
+        st.markdown("**Recent used ads priced above ex-factory (at least 20 ads): new ex-factory price against typical used price**")
         st.plotly_chart(f.update_layout(height=560), key="premium")
     st.dataframe(near[["Vehicle", "Variant", "Type", "Ads", "Used", "New", "Used vs new %"]].round({"Used vs new %": 2}), hide_index=True)
 elif view == "Concentration":
@@ -113,5 +115,5 @@ elif view == "Value on the market":
         st.plotly_chart(px.bar(x=top.index, y=top / 1e9, text=[f"{v / total:.1%}" for v in top], title=f"Asking value by {col.lower()}",
                                labels={"x": col, "y": "PKR billion"}), key=col)
 else:
-    st.warning("Condition, mileage and city may explain a wide spread. Only groups with at least 20 ads are shown.")
+    st.warning("Condition, mileage and city may explain a wide spread. Only 2010 and newer groups with at least 20 ads are shown.")
     st.dataframe(spread.head(25).reset_index(), hide_index=True)

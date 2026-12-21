@@ -41,7 +41,7 @@ for i, c in enumerate(cats):
     row[c] = cols[i % 3].selectbox(c, match[c].value_counts().index, key=f"{kind}_{c}")
     if c in ("Make", "Model", "Variant"):
         match = match[match[c] == row[c]]
-row["Model Year"] = cols[0].selectbox("Model year", sorted(match["Model Year"].dropna().unique(), reverse=True))
+row["Model Year"] = cols[0].selectbox("Model year", sorted(match["Model Year"].dropna().astype(int).unique(), reverse=True))
 row["Mileage (KM)"] = cols[1].number_input("Mileage (KM)", 0, 1000000, 50000 if kind == "Car" else 15000, 1000)
 cc = match["Engine (CC)"].median()
 row["Engine (CC)"] = cols[2].number_input("Engine (CC), 0 if unknown", 0, 15000, 0 if pd.isna(cc) else int(cc), key=f"cc_{kind}_{row['Model']}") or np.nan

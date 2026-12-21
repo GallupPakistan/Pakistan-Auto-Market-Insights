@@ -1,8 +1,8 @@
-# PakWheels Used Vehicle Market Dashboard
+# Pakistan Auto Market Insights
 
-An interactive Streamlit dashboard that explores about 93,000 used car and bike ads from PakWheels. It covers market overviews, price tools, comparisons and a price estimator.
+An interactive Streamlit dashboard by Gallup Pakistan Digital Analytics that explores about 93,000 used car and bike ads listed on PakWheels. It covers market overviews, price tools, comparisons and a price estimator.
 
-> **Disclaimer:** This is an independent project, not an official PakWheels product. All prices are **asking prices from ads**, not selling prices. The logo and listing data belong to their respective owners.
+> **Disclaimer:** This is an independent project, not an official PakWheels product. All prices are **asking prices from ads**, not selling prices. The listing data belongs to its respective owners.
 
 ## Pages
 
@@ -49,10 +49,15 @@ data/               PakWheels_Dashboard_Data.xlsx
 
 - **Used Ads:** about 93,000 car and bike ads
 - **New Prices:** new vehicle prices
-- **Upcoming:** upcoming launches, without prices
+- **Upcoming:** upcoming launches, without prices (new prices are ex-factory, without registration and taxes)
 - **Price History** and **Weekly Runs:** empty, so there are no trend or selling-speed insights yet
 
-To update the data, replace the Excel file with one that has the same sheet and column names, then restart the app.
+To update the data, replace the Excel file with the new `output/PakWheels_Dashboard_Data.xlsx` from the weekly script
+(same sheet and column names), then restart the app. The app automatically:
+
+- shows only ads with **Status = Active** (sold or removed ads stay in the file for history but are left out),
+- uses only the **latest date** in New Prices and Upcoming, so a model is never counted twice,
+- treats "Unknown" assembly, registration, colour and body type as blank.
 
 ## AI price predictor
 

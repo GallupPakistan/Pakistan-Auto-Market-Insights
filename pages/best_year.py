@@ -11,7 +11,7 @@ df = df[df["Name"] == st.selectbox("Model", df["Name"].value_counts().index)]
 variant = st.selectbox("Variant", ["All variants"] + list(df["Variant"].dropna().value_counts().index))
 if variant != "All variants":
     df = df[df["Variant"] == variant]
-start = st.slider("Oldest model year to consider", 1990, 2024, 2012)
+start = st.slider("Oldest model year to consider", 1990, THIS_YEAR - 2, 2012)
 df = df[df["Model Year"] >= start]
 t = df.groupby("Model Year").agg(Ads=("Ad ID", "size"), Price=("Price (PKR)", "median"), Mileage=("Mileage (KM)", "median"))
 t = t[t["Ads"] >= 10]

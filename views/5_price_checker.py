@@ -5,7 +5,7 @@ df = prep(load())
 df = df[df["Check Flag"].isna() & df["Price (PKR)"].notna()]
 for col in ["Vehicle Class", "Make", "Model"]:
     df = df[df[col] == st.selectbox(col, df[col].value_counts().index)]
-year = st.selectbox("Model year", df["Model Year"].value_counts().index)
+year = st.selectbox("Model year", df["Model Year"].value_counts().index, format_func=fmt)
 one = df[df["Model Year"] == year]
 q = one["Price (PKR)"].quantile([.25, .5, .75])
 cards([("🗂️","Matching ads",len(one)), ("⬇️","Lower quarter",money(q[.25])), ("💰","Median",money(q[.5])), ("⬆️","Upper quarter",money(q[.75]))])

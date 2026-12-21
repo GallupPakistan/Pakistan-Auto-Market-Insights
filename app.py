@@ -1,5 +1,5 @@
 import streamlit as st
-st.set_page_config(page_title="PakWheels Dashboard", page_icon="logo.png", layout="wide")
+st.set_page_config(page_title="Pakistan Auto Market Insights", page_icon="icon.png", layout="wide")
 st.markdown("""<style>
 [data-testid="stMainBlockContainer"]{padding-top:1rem}
 [data-testid="stHeader"]{background:transparent;height:2.5rem}
@@ -8,8 +8,8 @@ st.markdown("""<style>
 [data-testid="stSidebar"] label p,[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p{color:#fff}
 [data-testid="stSidebar"] [data-baseweb] span{color:#14214f}
 [data-testid="stSidebarHeader"]{height:auto}
-[data-testid="stSidebarHeader"] img{height:170px;max-width:100%}
-.hero{background:#14214f;border-bottom:6px solid #d9232e;border-radius:14px;padding:18px 28px;margin-bottom:16px}
+[data-testid="stSidebarHeader"] img{height:auto;width:100%;max-width:240px}
+.hero{background:#14214f;border-bottom:6px solid #f5a817;border-radius:14px;padding:18px 28px;margin-bottom:16px}
 .hero h1,.hero p{color:#fff;margin:0;padding:0}
 .kpi{background:#fff;border-left:5px solid #14214f;border-radius:12px;padding:14px;margin-bottom:12px;min-height:100px;box-shadow:0 2px 6px #0002}
 .kpi span{display:block;color:#456;font-size:.85rem}
@@ -21,7 +21,7 @@ st.markdown("""<style>
 [data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb] div{color:#fff}
 [data-testid="stSidebar"] [data-baseweb="select"] div{color:#14214f}
 </style>""", unsafe_allow_html=True)
-st.logo("logo.png", size="large")
+st.logo("logo.png", size="large", icon_image="icon.png")
 st.navigation({
     "Market": [st.Page("pages/executive.py", title="Executive Summary", icon="📌"),
         st.Page("pages/home.py", title="Home", icon="🏠"),

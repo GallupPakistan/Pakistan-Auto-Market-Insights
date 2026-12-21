@@ -4,7 +4,7 @@ df = prep(load())
 df = df[df["Check Flag"].isna()]
 df = df[df["Vehicle Class"].str.contains(st.radio("Vehicle", ["Car", "Bike"], horizontal=True))]
 for col, label in [("Name", "Model"), ("Model Year", "Model year")]:
-    df = df[df[col] == st.selectbox(label, df[col].value_counts().index)]
+    df = df[df[col] == st.selectbox(label, df[col].value_counts().index, format_func=fmt)]
 st.caption("Small groups are not reliable.")
 if df.empty:
     st.info("No ads match. Change your selection.")
