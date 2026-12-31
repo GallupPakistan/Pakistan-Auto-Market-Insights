@@ -1,7 +1,9 @@
 from data_loader import *
 
 header("Executive summary", "The findings worth discussing, with a suggested next step")
-ads = prep(load())
+ads = load()
+total_tracked = ads.attrs["total_tracked"]
+ads = prep(ads)
 ads = ads[ads["Check Flag"].isna()]
 priced = ads.dropna(subset=["Price (PKR)"])
 new = load("New Prices")
@@ -33,8 +35,10 @@ spread = spread[spread["Ads"] >= 20]
 spread["Spread %"] = ((spread["High"] - spread["Low"]) / spread["Typical"] * 100).round(1)
 spread = spread.sort_values("Spread %", ascending=False)
 
-cards([("🗂️", "Ads analysed", f"{len(ads):,}"), ("💰", "Total asking value", f"PKR {total / 1e9:,.1f} billion"),
+cards([("📚", "Total ads tracked", f"{total_tracked:,}"), ("🗂️", "Ads analysed", f"{len(ads):,}"), ("💰", "Total asking value", f"PKR {total / 1e9:,.1f} billion"),
        ("🎯", "Models making half of ads", f"{half} of {len(counts):,}"), ("🔁", "Recent used at or near ex-factory", f"{len(near)} of {len(match)}")])
+
+st.caption("Total ads tracked includes removed ads. The other figures use active ads without a Check Flag.")
 
 st.subheader("Five findings")
 above = int((match["Used vs new %"] > 0).sum())
