@@ -10,6 +10,7 @@ def load(sheet="Used Ads"):
     df = pd.read_excel(FILE, sheet_name=sheet)
     if sheet == "Used Ads":
         # The weekly script keeps sold/removed ads with Status = "Removed"; the market is what is listed now.
+        total = len(df)                                      # every ad ever tracked, incl. removed
         if "Status" in df:
             df = df[df["Status"].eq("Active")]
         # "Unknown" means the detail page was not read; treat it as blank so it is not shown as a category.
@@ -21,7 +22,10 @@ def load(sheet="Used Ads"):
     elif "Date" in df and len(df):
         # New Prices / Upcoming gain one set of rows each time they are scraped; use the latest set.
         df = df[df["Date"] == df["Date"].max()]
-    return df.reset_index(drop=True)
+    df = df.reset_index(drop=True)
+    if sheet == "Used Ads":
+        df.attrs["total_tracked"] = total
+    return df
 
 
 THIS_YEAR = pd.Timestamp.now().year
